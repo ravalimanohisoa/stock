@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manohisoa Stock</title>
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2><img src="logo.png" alt=""> Manohisoa Stock</h2>
+
+        <nav>
+            <a href="#" class="active" data-page="dashboard"><i class="fa-solid fa-gauge" aria-hidden="true"></i> Tableau de bord</a>
+            <a href="#" data-page="products"><i class="fa-solid fa-box" aria-hidden="true"></i> Produits</a>
+            <a href="#" data-page="categories"><i class="fa-solid fa-tags" aria-hidden="true"></i> Catégories</a>
+            <a href="#" data-page="entries"><i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> Entrées de stock</a>
+            <a href="#" data-page="outputs"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sorties de stock</a>
+            <a href="#" data-page="sales"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Ventes</a>
+            <a href="#" data-page="history"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Historique</a>
+            <a href="#" data-page="reports"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Rapports</a>
+            <a href="#" data-page="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i> Paramètres</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <!-- TABLEAU DE BORD -->
+        <section id="dashboard" class="page">
+            <header>
+                <h1>Tableau de bord</h1>
+                <p>Bienvenue dans votre gestion de stock.</p>
+            </header>
+
+            <div class="cards">
+                <div class="card">
+                    <h3>Total produits</h3>
+                    <p id="totalProducts">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Stock disponible</h3>
+                    <p id="totalStock">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Ventes du jour</h3>
+                    <p>0 Ar</p>
+                </div>
+
+                <div class="card">
+                    <h3>Alertes de stock</h3>
+                    <p id="stockAlerts">0</p>
+                </div>
+            </div>
+
+            <div class="dashboard-charts">
+                <article class="dashboard-chart-card dashboard-revenue-chart">
+                    <header>
+                        <h2>Ventes et bénéfices</h2>
+                        <p id="revenueChartPeriod"></p>
+                    </header>
+                    <div id="revenueChart" class="revenue-chart"></div>
+                    <div id="revenueChartLegend" class="chart-legend"></div>
+                </article>
+
+                <article class="dashboard-chart-card">
+                    <header>
+                        <h2>Stock par catégorie</h2>
+                        <p>Quantités et valeur d'achat du stock actuel</p>
+                    </header>
+                    <div id="stockCategoryChart" class="dashboard-bar-chart"></div>
+                </article>
+
+                <article class="dashboard-chart-card">
+                    <header>
+                        <h2>Mouvements de stock</h2>
+                        <p>Quantités en unités · <span id="stockMovementPeriod"></span></p>
+                    </header>
+                    <div id="stockMovementChart" class="dashboard-bar-chart"></div>
+                </article>
+            </div>
+        </section>
+
+        <!-- GESTION DES PRODUITS -->
+        <section id="products" class="page" hidden>
+
+            <header class="page-header">
+                <div>
+                    <h1>Gestion des produits</h1>
+                    <p>Ajoutez et gérez vos produits.</p>
+                </div>
+
+                <button id="showProductForm" type="button">
+                    + Ajouter un produit
+                </button>
+            </header>
+
+            <!-- FORMULAIRE -->
+            <div id="productFormContainer" hidden>
+                <h2 id="formTitle">Nouveau produit</h2>
+
+                <form id="productForm">
+
+                    <div class="form-group">
+                        <label for="productImage">Photo du produit</label>
+                        <input type="file" id="productImage"
+                               accept="image/*">
+                        <img id="imagePreview" alt="Aperçu du produit"
+                             hidden>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productName">Nom du produit</label>
+                        <input type="text" id="productName"
+                               placeholder="Ex : Écouteur Bluetooth"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productReference">Référence</label>
+                        <input type="text" id="productReference"
+                               placeholder="Ex : PROD-001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productCategory">Catégorie</label>
+                        <input type="text" id="productCategory"
+                               placeholder="Ex : Accessoires" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="purchasePrice">Prix d'achat (Ar)</label>
+                        <input type="number" id="purchasePrice"
+                               min="0" step="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sellingPrice">Prix de vente (Ar)</label>
+                        <input type="number" id="sellingPrice"
+                               min="0" step="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productQuantity">Quantité</label>
+                        <input type="number" id="productQuantity"
+                               min="0" step="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="stockThreshold">Seuil d'alerte</label>
+                        <input type="number" id="stockThreshold"
+                               min="0" step="1" required>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit">Enregistrer</button>
+                        <button type="button" id="cancelProductForm">
+                            Annuler
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- RECHERCHE -->
+            <div class="product-tools">
+                <input type="search" id="productSearch"
+                       placeholder="Rechercher un produit...">
+            </div>
+
+            <!-- LISTE DES PRODUITS -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Nom</th>
+                            <th>Référence</th>
+                            <th>Catégorie</th>
+                            <th>Prix achat</th>
+                            <th>Prix vente</th>
+                            <th>Quantité</th>
+                            <th>Seuil</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productList">
+                        <tr>
+                            <td colspan="9">Aucun produit enregistré.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <dialog id="productDetailsDialog" class="product-details-dialog"
+                    aria-labelledby="productDetailsName">
+                <div class="product-details-header">
+                    <span>Détails du produit</span>
+                    <button type="button" id="closeProductDetails"
+                            aria-label="Fermer les détails">&times;</button>
+                </div>
+                <div class="product-details-content">
+                    <div class="product-details-image-frame">
+                        <img id="productDetailsImage" alt="">
+                        <span id="productDetailsImageFallback" hidden>
+                            📦
+                        </span>
+                    </div>
+                    <div class="product-details-information">
+                        <h2 id="productDetailsName"></h2>
+                        <dl id="productDetailsFields"></dl>
+                    </div>
+                </div>
+            </dialog>
+
+        </section>
+
+<!-- GESTION DES CATÉGORIES -->
+<section id="categories" class="page" hidden>
+    <header>
+        <h1>Gestion des catégories</h1>
+        <p>Consultez les catégories utilisées par vos produits.</p>
+    </header>
+
+    <div class="category-summary card">
+        <h3>Catégories enregistrées</h3>
+        <p id="categoryCount">0</p>
+    </div>
+
+    <div class="category-table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Catégorie</th>
+                    <th>Nombre de produits</th>
+                </tr>
+            </thead>
+            <tbody id="categoryList">
+                <tr>
+                    <td colspan="2">Aucune catégorie enregistrée.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ENTRÉES DE STOCK -->
+<section id="entries" class="page" hidden>
+    <header>
+        <h1>Entrées de stock</h1>
+        <p>Réception des nouveaux produits.</p>
+    </header>
+
+    <div class="card">
+        <h3>Nouvelle entrée</h3>
+        <form id="entryForm">
+            <label>Produit</label>
+            <select id="entryProduct" required></select>
+
+            <label>Quantité reçue</label>
+            <input type="number" id="entryQuantity" min="1" required>
+
+            <label>Motif</label>
+            <input type="text" id="entryReason"
+                   placeholder="Ex : Approvisionnement" required>
+
+            <button type="submit">Enregistrer l'entrée</button>
+        </form>
+    </div>
+</section>
+
+<!-- SORTIES DE STOCK -->
+<section id="outputs" class="page" hidden>
+    <header>
+        <h1>Sorties de stock</h1>
+        <p>Retrait des produits du stock.</p>
+    </header>
+
+    <div class="card">
+        <h3>Nouvelle sortie</h3>
+        <form id="outputForm">
+            <label>Produit</label>
+            <select id="outputProduct" required></select>
+
+            <label>Quantité sortie</label>
+            <input type="number" id="outputQuantity" min="1" required>
+
+            <label>Motif</label>
+            <input type="text" id="outputReason"
+                   placeholder="Ex : Produit endommagé" required>
+
+            <button type="submit">Enregistrer la sortie</button>
+        </form>
+    </div>
+</section>
+
+
+<!-- VENTES -->
+<section id="sales" class="page" hidden>
+    <header>
+        <h1>Ventes</h1>
+        <p>Enregistrement des ventes et gestion des factures.</p>
+    </header>
+
+    <div class="card">
+        <h3>Nouvelle vente</h3>
+
+        <form id="saleForm">
+            <label>Nom du client (facultatif)</label>
+            <input
+                type="text"
+                id="saleClientName"
+                placeholder="Ex : Rakoto Jean"
+            >
+
+            <label>Téléphone du client (facultatif)</label>
+            <input
+                type="tel"
+                id="saleClientPhone"
+                placeholder="Ex : 034 00 000 00"
+            >
+
+            <hr>
+
+            <h3>Ajouter un produit au panier</h3>
+
+            <label>Produit</label>
+            <select id="saleProduct"></select>
+
+            <label>Quantité</label>
+            <input
+                type="number"
+                id="saleQuantity"
+                min="1"
+                value="1"
+            >
+
+            <button type="button" id="addToCart">
+                Ajouter au panier
+            </button>
+
+            <hr>
+
+            <h3>Panier de vente</h3>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Prix unitaire</th>
+                            <th>Quantité</th>
+                            <th>Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cartList">
+                        <tr>
+                            <td colspan="5">Votre panier est vide.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 id="cartTotal">Total : 0 Ar</h3>
+
+            <button type="submit">
+                Valider la vente et créer la facture
+            </button>
+        </form>
+    </div>
+
+    <div class="card sales-history">
+        <h3>Historique des ventes</h3>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Facture</th>
+                        <th>Date</th>
+                        <th>Produit(s)</th>
+                        <th>Client</th>
+                        <th>Quantité</th>
+                        <th>Total</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="salesList"></tbody>
+            </table>
+        </div>
+        <nav id="salesPagination" class="sales-pagination"
+             aria-label="Pagination de l'historique des ventes" hidden></nav>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Chiffre d'affaires</h3>
+            <p id="totalRevenue">0 Ar</p>
+        </div>
+
+        <div class="card">
+            <h3>Bénéfice total</h3>
+            <p id="totalProfit">0 Ar</p>
+        </div>
+    </div>
+</section>
+
+<!-- HISTORIQUE -->
+<section id="history" class="page" hidden>
+    <header>
+        <h1>Historique des mouvements</h1>
+        <p>Suivi des entrées, sorties et ventes.</p>
+    </header>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Produit</th>
+                    <th>Quantité</th>
+                    <th>Motif</th>
+                    <th>Bénéfice</th>
+                </tr>
+            </thead>
+            <tbody id="historyList"></tbody>
+        </table>
+    </div>
+    <nav id="historyPagination" class="history-pagination"
+         aria-label="Pagination de l'historique des mouvements" hidden></nav>
+</section>
+
+<!-- RAPPORTS -->
+<section id="reports" class="page" hidden>
+    <header>
+        <h1>Rapports et statistiques</h1>
+        <p>Consultez et exportez vos résultats de vente.</p>
+    </header>
+
+    <div class="card">
+        <h3>Période du rapport</h3>
+
+        <label for="reportStart">Date de début</label>
+        <input type="date" id="reportStart">
+
+        <label for="reportEnd">Date de fin</label>
+        <input type="date" id="reportEnd">
+
+        <button type="button" id="generateReport">
+            Générer le rapport
+        </button>
+
+        <button type="button" id="exportPDF">
+            Exporter en PDF
+        </button>
+
+        <button type="button" id="printReport">
+            Imprimer
+        </button>
+    </div>
+
+    <div id="reportContent">
+        <h2>Résumé des ventes</h2>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Nombre de ventes</h3>
+                <p id="reportSaleCount">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Chiffre d'affaires</h3>
+                <p id="reportRevenue">0 Ar</p>
+            </div>
+
+            <div class="card">
+                <h3>Bénéfice</h3>
+                <p id="reportProfit">0 Ar</p>
+            </div>
+        </div>
+
+        <div class="report-sales-list">
+            <h2>Liste des ventes</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Produit</th>
+                            <th>Quantité</th>
+                            <th>Chiffre d'affaires</th>
+                            <th>Bénéfice</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="reportSalesList"></tbody>
+                </table>
+            </div>
+            <nav id="reportSalesPagination" class="report-sales-pagination"
+                 aria-label="Pagination de la liste des ventes" hidden></nav>
+        </div>
+    </div>
+</section>
+
+    </main>
+
+    <script src="vendor/jspdf.umd.min.js"></script>
+    <script src="vendor/jspdf.plugin.autotable.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
